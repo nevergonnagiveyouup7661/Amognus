@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Shadow Protocol</title>
+
+<style>
+
+body{
+margin:0;
+background:#050914;
+color:white;
+font-family:Arial;
+overflow:hidden;
+text-align:center;
+}
+
+h1{
+color:#00ffff;
+}
+
+canvas{
+background:#07131f;
+border:3px solid cyan;
+display:block;
+margin:auto;
+}
+
+
+#ui{
+position:absolute;
+top:10px;
+left:10px;
+background:#081522cc;
+padding:10px;
+border:1px solid cyan;
+border-radius:10px;
+text-align:left;
+}
+
+
+#helpButton{
+
+position:absolute;
+right:15px;
+top:15px;
+
+width:45px;
+height:45px;
+
+border-radius:50%;
+border:2px solid cyan;
+
+background:#00ffff;
+font-size:25px;
+
+}
+
+
+#helpMenu{
+
+display:none;
+
+position:absolute;
+
+right:20px;
+top:70px;
+
+width:300px;
+
+background:#081522;
+border:2px solid cyan;
+
+border-radius:15px;
+
+padding:15px;
+
+text-align:left;
+
+box-shadow:0 0 20px cyan;
+
+}
+
+
+button{
+
+background:#07334d;
+color:white;
+
+border:1px solid cyan;
+
+padding:10px;
+
+border-radius:8px;
+
+}
+
+
+#mobile{
+
+position:absolute;
+
+bottom:10px;
+
+left:0;
+right:0;
+
+}
+
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<h1>SHADOW PROTOCOL</h1>
+
+
+<button id="helpButton"
+onclick="openHelp()">?</button>
+
+
+<div id="helpMenu">
+
+<button onclick="closeHelp()">X</button>
+
+<h2>How To Play</h2>
+
+<p>🎮 Move:</p>
+<p>PC: WASD<br>
+Mobile: Buttons</p>
+
+<p>🔧 Operator:</p>
+<p>Repair systems and finish tasks.</p>
+
+<p>⚠️ Glitch:</p>
+<p>Sabotage the network.</p>
+
+<p>🏆 Win:</p>
+<p>Operator: Finish tasks<br>
+Glitch: Reach 100% corruption</p>
+
+</div>
+
+
+
+<canvas id="game" width="800" height="500"></canvas>
+
+
+
+<div id="ui">
+
+<div id="role"></div>
+
+<div id="tasks"></div>
+
+<div id="corruption"></div>
+
+</div>
+
+
+
+<div id="mobile">
+
+<button onclick="move(0,-1)">▲</button>
+
+<br>
+
+<button onclick="move(-1,0)">◀</button>
+
+<button onclick="move(1,0)">▶</button>
+
+<br>
+
+<button onclick="move(0,1)">▼</button>
+
+<button onclick="interact()">INTERACT</button>
+
+</div>
+
+
+<script>
+
+
+let canvas =
+document.getElementById("game");
+
+let ctx =
+canvas.getContext("2d");
+
+
+
+let player={
+
+x:400,
+
+y:250,
+
+speed:4,
+
+size:25
+
+};
+
+
+
+let role =
+Math.random()<0.25?
+"GLITCH":
+"OPERATOR";
+
+
+let tasks=0;
+
+let corruption=20;
+
+
+let keys={};
+
+
+
+document.getElementById("role")
+.innerHTML=
+"Role: "+role;
+
+
+
+function openHelp(){
+
+document.getElementById("helpMenu")
+.style.display="block";
+
+}
+
+
+function closeHelp(){
+
+document.getElementById("helpMenu")
+.style.display="none";
+
+}
+
+
+
+function drawMap(){
+
+
+ctx.fillStyle="#101d2b";
+
+ctx.fillRect(0,0,800,500);
+
+
+
+let rooms=[
+
+[50,50,"AI LAB"],
+
+[550,50,"POWER"],
+
+[50,350,"ARCHIVE"],
+
+[550,350,"DATA"]
+
+];
+
+
+
+rooms.forEach(room=>{
+
+
+ctx.strokeStyle="#00ffff";
+
+ctx.strokeRect(
+room[0],
+room[1],
+180,
+100
+);
+
+
+
+ctx.fillStyle="#00ffff";
+
+ctx.fillText(
+room[2],
+room[0]+60,
+room[1]+55
+);
+
+
+});
+
+
+}
+
+
+
+function drawPlayer(){
+
+
+ctx.fillStyle="black";
+
+ctx.beginPath();
+
+ctx.ellipse(
+player.x,
+player.y+25,
+20,
+7,
+0,
+0,
+Math.PI*2
+);
+
+ctx.fill();
+
+
+
+ctx.fillStyle="#00ffff";
+
+ctx.fillRect(
+
+player.x-12,
+
+player.y-15,
+
+24,
+
+35
+
+);
+
+
+
+ctx.fillStyle="white";
+
+ctx.beginPath();
+
+ctx.arc(
+
+player.x,
+
+player.y-25,
+
+12,
+
+0,
+
+Math.PI*2
+
+);
+
+ctx.fill();
+
+
+
+ctx.fillStyle="cyan";
+
+ctx.fillText(
+
+"YOU",
+
+player.x-15,
+
+player.y-45
+
+);
+
+
+}
